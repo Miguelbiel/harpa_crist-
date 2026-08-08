@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Harpa em Graus 🎸</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎸%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f14;
+  --bg-card: #1a1a24;
+  --bg-input: #23232f;
+  --text: #e8e8ef;
+  --text-dim: #8b8b9a;
+  --accent: #7c5cff;
+  --accent-2: #ff6b9d;
+  --border: #2a2a38;
+  --grade-major: #7c5cff;
+  --grade-minor: #ff6b9d;
+  --grade-dim: #ffa94d;
+  --grade-dom: #4ade80;
+  --chord-size: 1rem;
+}
+[data-theme="light"] {
+  --bg: #f5f5fa;
+  --bg-card: #ffffff;
+  --bg-input: #f0f0f5;
+  --text: #1a1a24;
+  --text-dim: #6b6b7a;
+  --border: #e0e0e8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background-image:
+    radial-gradient(at 20% 0%, rgba(124, 92, 255, 0.12) 0%, transparent 50%),
+    radial-gradient(at 80% 100%, rgba(255, 107, 157, 0.08) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* ============ TOPBAR ============ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15, 15, 20, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.85); }
+.logo {
+  font-size: 1.3rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.icon-btn {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+.icon-btn:hover { border-color: var(--accent); }
+.icon-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* ============ VIEWS ============ */
+.view { display: none; padding: 16px; max-width: 900px; margin: 0 auto; }
+.view.active { display: block; }
+
+/* ============ LISTA ============ */
+.search-bar {
+  position: sticky;
+  top: 62px;
+  z-index: 50;
+  background: var(--bg);
+  padding: 12px 0;
+  margin: -16px 0 12px;
+  padding: 12px 16px;
+  margin: -16px -16px 12px;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+
+.stats {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+.hino-list { display: flex; flex-direction: column; gap: 8px; }
+.hino-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: transform 0.1s, border-color 0.2s;
+}
+.hino-item:hover { border-color: var(--accent); }
+.hino-item:active { transform: scale(0.98); }
+.hino-numero {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+  min-width: 40px;
+}
+.hino-titulo {
+  flex: 1;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.hino-tom {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  background: var(--bg-input);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.hino-badge {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 169, 77, 0.15);
+  color: var(--grade-dim);
+  border: 1px solid rgba(255, 169, 77, 0.3);
+}
+
+/* ============ VISUALIZAÇÃO ============ */
+.hino-header {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.back-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 10px;
+  font-family: inherit;
+}
+.hino-title-view {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.hino-subtitle {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.control-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.chip {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+}
+.chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+.chip.tom-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  min-width: 60px;
+  justify-content: center;
+  background: rgba(124, 92, 255, 0.15);
+  color: var(--accent);
+  border-color: rgba(124, 92, 255, 0.3);
+}
+
+.font-controls { display: flex; align-items: center; gap: 4px; }
+.font-btn {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* ============ CIFRA ============ */
+.cifra-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: var(--chord-size);
+  line-height: 1.8;
+  overflow-x: auto;
+}
+.cifra-line { white-space: pre; margin-bottom: 2px; }
+.cifra-line.lyric { color: var(--text-dim); white-space: pre-wrap; }
+.grade {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 700;
+  background: rgba(124, 92, 255, 0.15);
+  color: var(--grade-major);
+  border: 1px solid rgba(124, 92, 255, 0.3);
+}
+.grade.minor { background: rgba(255, 107, 157, 0.15); color: var(--grade-minor); border-color: rgba(255, 107, 157, 0.3); }
+.grade.dim { background: rgba(255, 169, 77, 0.15); color: var(--grade-dim); border-color: rgba(255, 169, 77, 0.3); }
+.grade.dom { background: rgba(74, 222, 128, 0.15); color: var(--grade-dom); border-color: rgba(74, 222, 128, 0.3); }
+.grade.unknown { background: rgba(139, 139, 154, 0.15); color: var(--text-dim); border-color: rgba(139, 139, 154, 0.3); }
+
+.chord-text {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ============ EMPTY / IMPORT ============ */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+.empty-state h3 { color: var(--text); margin-bottom: 8px; }
+
+/* ============ MODAL ============ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal h2 { margin-bottom: 16px; font-size: 1.2rem; }
+.modal p { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-secondary {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.install-banner {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  padding: 14px 16px;
+  border-radius: 12px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 32px rgba(124, 92, 255, 0.4);
+  z-index: 150;
+  max-width: 500px;
+  margin: 0 auto;
+}
+.install-banner.show { display: flex; }
+.install-banner p { flex: 1; font-size: 0.9rem; }
+.install-banner button {
+  background: white;
+  color: var(--accent);
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🎸 Harpa em Graus</div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="modeGraus" title="Mostrar graus">I</button>
+    <button class="icon-btn" id="themeBtn" title="Tema">🌙</button>
+    <button class="icon-btn" id="aboutBtn" title="Sobre">ℹ️</button>
+  </div>
+</div>
+
+<!-- LISTA DE HINOS -->
+<div class="view active" id="viewList">
+  <div class="search-bar">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Buscar por número ou título...">
+  </div>
+  <div class="stats" id="stats">Carregando hinos...</div>
+  <div class="hino-list" id="hinoList"></div>
+</div>
+
+<!-- VISUALIZAÇÃO -->
+<div class="view" id="viewHino">
+  <div class="hino-header">
+    <button class="back-btn" id="backBtn">← Voltar à lista</button>
+    <div class="hino-title-view" id="hinoTitle"></div>
+    <div class="hino-subtitle" id="hinoSubtitle"></div>
+    <div class="control-panel">
+      <button class="chip" id="transposeDown">♭ -1</button>
+      <button class="chip tom-display" id="tomDisplay">C</button>
+      <button class="chip" id="transposeUp">♯ +1</button>
+      <button class="chip" id="modeSwitch">Modo: Cifra</button>
+      <div class="font-controls">
+        <button class="font-btn" id="fontDown">A-</button>
+        <button class="font-btn" id="fontUp">A+</button>
+      </div>
+    </div>
+  </div>
+  <div class="cifra-container" id="cifraContainer"></div>
+</div>
+
+<!-- MODAL SOBRE -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal">
+    <h2>🎸 Harpa em Graus</h2>
+    <p><strong>PWA de cifras da Harpa Cristã</strong> com conversão automática em graus do campo harmônico.</p>
+    <p>✨ <strong>Recursos:</strong></p>
+    <p>• Cifras simplificadas dos 100 hinos mais tocados<br>
+    • Conversão em graus (I, ii, iii, IV, V, vi, vii°)<br>
+    • Transposição para qualquer tom<br>
+    • Modo claro/escuro<br>
+    • Tamanho de fonte ajustável<br>
+    • Funciona 100% offline<br>
+    • Instalável no celular</p>
+    <p style="font-size:0.8rem;margin-top:16px">📱 Para instalar: no Chrome/Edge, toque no menu (⋮) e escolha "Instalar aplicativo". No iPhone, toque em compartilhar e "Adicionar à Tela de Início".</p>
+    <p style="font-size:0.75rem;color:var(--text-dim)">Cifras da comunidade, simplificadas para uso devocional. Harpa Cristã © CPAD.</p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="closeAbout">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<div class="install-banner" id="installBanner">
+  <p>📱 Instale o app na tela inicial para acesso rápido offline!</p>
+  <button id="installBtn">Instalar</button>
+  <button class="icon-btn" id="closeBanner" style="background:rgba(255,255,255,0.2);border:none;color:white">✕</button>
+</div>
+
+<script src="hinos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
